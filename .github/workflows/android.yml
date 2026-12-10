@@ -1,0 +1,36 @@
+name: Gerar APK Onda Verde
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+name: Baixar projeto
+        uses: actions/checkout@v4
+
+name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+name: Compilar APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Onda-Verde-APK
+          path: '**/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
