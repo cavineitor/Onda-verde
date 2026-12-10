@@ -1,6 +1,6 @@
 name: Gerar APK Onda Verde
 
-on:
+'on':
   workflow_dispatch:
   push:
     branches:
