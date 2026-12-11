@@ -13,35 +13,42 @@ jobs:
 
     steps:
       - name: Baixar projeto
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Configurar Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Configurar Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
 
-      - name: Verificar arquivos do projeto
+      - name: Verificar estrutura do projeto
         run: |
+          echo "Diretorio atual:"
           pwd
+
+          echo "Arquivos do repositorio:"
           ls -la
-          find . -name "gradlew"
+
+          echo "Localizando arquivos Gradle:"
+          find . -type f -name "gradlew"
+          find . -type f -name "build.gradle*"
+          find . -type f -name "settings.gradle*"
 
       - name: Compilar APK
         run: |
           GRADLEW=$(find . -type f -name "gradlew" -print -quit)
 
           if [ -z "$GRADLEW" ]; then
-            echo "ERRO: Arquivo gradlew nao encontrado."
+            echo "::error::Arquivo gradlew nao encontrado no repositorio."
             exit 1
           fi
 
           cd "$(dirname "$GRADLEW")"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --stacktrace
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
