@@ -1,0 +1,19 @@
+# Sobe o roteador (Valhalla, com o mapa OSM do Centro-Oeste) e a API de semáforos.
+# Primeira subida do Valhalla baixa o PBF e constrói os tiles (pode levar ~20–40 min).
+services:
+  valhalla:
+    image: ghcr.io/valhalla/valhalla-scripted:latest
+    ports: ["8002:8002"]
+    environment:
+      - tile_urls=https://download.geofabrik.de/south-america/brazil/centro-oeste-latest.osm.pbf
+      - use_tiles_ignore_pbf=True
+      - build_elevation=False
+      - serve_tiles=True
+    volumes: ["./data/valhalla:/custom_files"]
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    ports: ["8080:8080"]
+    volumes: ["./data/api:/data"]
+    restart: unless-stopped
