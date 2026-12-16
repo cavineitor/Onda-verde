@@ -21,38 +21,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Gradle
+      - name: Configurar Gradle 8.9
         uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
 
-      - name: Verificar estrutura do projeto
+      - name: Verificar projeto
         run: |
-          echo "Diretorio atual:"
-          pwd
-
-          echo "Arquivos do repositorio:"
-          ls -la
-
-          echo "Localizando arquivos Gradle:"
-          find . -type f -name "gradlew"
-          find . -type f -name "build.gradle*"
-          find . -type f -name "settings.gradle*"
+          echo "Estrutura Android:"
+          ls -la android
+          echo "Arquivos Gradle:"
+          find android -name "build.gradle*"
+          find android -name "settings.gradle*"
 
       - name: Compilar APK
+        working-directory: android
+        run: gradle assembleDebug --stacktrace
+
+      - name: Verificar APK
         run: |
-          GRADLEW=$(find . -type f -name "gradlew" -print -quit)
-
-          if [ -z "$GRADLEW" ]; then
-            echo "::error::Arquivo gradlew nao encontrado no repositorio."
-            exit 1
-          fi
-
-          cd "$(dirname "$GRADLEW")"
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          find android/app/build/outputs/apk/debug \
+            -type f -name "*.apk"
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Onda-Verde-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
